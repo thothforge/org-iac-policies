@@ -1,0 +1,43 @@
+# Regal configuration for org-iac-policies
+# See: https://www.openpolicyagent.org/projects/regal/configuration
+rules:
+  idiomatic:
+    # Enforce rego.v1 import usage
+    use-rego-v1:
+      level: error
+    # Prefer sets over arrays where applicable
+    non-raw-regex-pattern:
+      level: warning
+  style:
+    # Consistent rule naming
+    prefer-snake-case:
+      level: error
+    # Prefer OPA builtins
+    use-assignment-operator:
+      level: error
+    opa-fmt:
+      level: warning
+  imports:
+    # Avoid redundant imports
+    redundant-data-import:
+      level: warning
+    import-shadows-import:
+      level: error
+  bugs:
+    # Catch common mistakes
+    constant-condition:
+      level: error
+    duplicated-body:
+      level: error
+    inconsistent-args:
+      level: error
+    rule-shadows-builtin:
+      level: error
+    unused-output-variable:
+      level: warning
+  performance:
+    with-outside-test-context:
+      level: warning
+  testing:
+    todo-test:
+      level: warning
