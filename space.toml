@@ -1,5 +1,5 @@
 [space]
-name = "/home/labvel/projects/tools/ThothForge/org-iac-policies"
+name = "org-iac-policies"
 version = "1.0.0"
 
 [credentials]

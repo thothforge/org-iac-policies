@@ -2,3 +2,12 @@
 .terragrunt-cache/
 *.tfstate
 *.tfstate.backup
+
+# Secrets: never commit credential material (thothctl stores it encrypted, but still)
+credentials/*
+!credentials/.gitkeep
+*.enc
+*.pem
+*.key
+.env
+.env.*
