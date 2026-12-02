@@ -23,7 +23,8 @@ naming_description := "{env}-{service}-{name}" if {
 }
 
 warn contains msg if {
-    resource := input.resource[type][name]
+    some type, instances in input.resource
+    some name, _ in instances
     not regex.match(naming_pattern, name)
     msg := sprintf("%s.%s does not follow naming convention '%s'", [type, name, naming_description])
 }

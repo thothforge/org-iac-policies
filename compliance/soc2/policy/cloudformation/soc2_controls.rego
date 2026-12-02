@@ -20,6 +20,7 @@ deny contains msg if {
 
 # SOC2 CC7.2 - CloudTrail must be enabled
 deny contains msg if {
+    input.Resources # HCL input is handled by the hcl policy
     not has_cloudtrail
     msg := "[SOC2-CC7.2] CloudTrail must be enabled for audit logging"
 }

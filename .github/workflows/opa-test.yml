@@ -1,0 +1,36 @@
+name: OPA Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.rego"
+      - "tests/**"
+      - ".github/workflows/opa-test.yml"
+  pull_request:
+    paths:
+      - "**/*.rego"
+      - "tests/**"
+      - ".github/workflows/opa-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  opa-test:
+    name: Check and test Rego policies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.x
+
+      # All policy files load into one package, so this also catches rules that
+      # conflict across the hcl/ and cloudformation/ directories.
+      - name: Compile (strict)
+        run: opa check --strict $(git ls-files '*.rego')
+
+      - name: Unit tests
+        run: opa test --verbose $(git ls-files '*.rego')

@@ -40,8 +40,10 @@ org-iac-policies/
 ├── domains/                            # Business domain policies
 │   ├── fintech/policy/{hcl,cloudformation}/data.rego
 │   └── platform/policy/{hcl,cloudformation}/modules.rego
-├── configs/                            # ThothCTL configuration
-├── templates/                          # Project templates
+├── configs/                            # ThothCTL configuration (placeholder)
+├── templates/                          # Project templates (placeholder)
+├── credentials/                        # Local only. Contents are git-ignored
+├── cost/policy/                        # Budget and resource cost policies
 └── shared/
     ├── .driftpolicy                    # Drift detection policy
     └── ai_decision_config.yaml         # AI auto-decision thresholds
@@ -107,6 +109,28 @@ conftest test template.yaml \
   --policy layers/security/policy/cloudformation \
   --policy workloads/databases/policy/cloudformation
 ```
+
+## Testing
+
+Policies have unit tests in `tests/`. Fixtures mirror the output of `conftest parse`,
+where each HCL block body is wrapped in a one-element list.
+
+```bash
+opa check --strict $(git ls-files '*.rego')
+opa test $(git ls-files '*.rego')
+```
+
+CI runs both on every change (`.github/workflows/opa-test.yml`). New rules need a test
+that fails without the rule.
+
+## Known limits
+
+- HCL policies read Terraform source. A `jsonencode(...)` policy is scanned as text for
+  wildcard actions and resources, which is a heuristic. Values built from variables
+  (`"${var.region}"`, `merge(local.tags, ...)`) are skipped. Use plan-time scanning
+  for authoritative results.
+- These policies do not apply to `tfplan.json`. A scan pointed at plan JSON matches
+  none of the `input.resource` rules.
 
 ## Policy Catalog
 
