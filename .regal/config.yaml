@@ -1,43 +1,54 @@
 # Regal configuration for org-iac-policies
 # See: https://www.openpolicyagent.org/projects/regal/configuration
+#
+# Real defects (bugs, imports) fail the build. Style and idiom findings are
+# reported as warnings so they stay visible without blocking changes.
 rules:
-  idiomatic:
-    # Enforce rego.v1 import usage
-    use-rego-v1:
+  bugs:
+    default:
       level: error
-    # Prefer sets over arrays where applicable
-    non-raw-regex-pattern:
-      level: warning
-  style:
-    # Consistent rule naming
-    prefer-snake-case:
-      level: error
-    # Prefer OPA builtins
-    use-assignment-operator:
-      level: error
-    opa-fmt:
+    # Parameter rules guard `data.x` before using it, on purpose, so a missing
+    # key reads clearly. The guard is redundant but harmless.
+    redundant-existence-check:
       level: warning
   imports:
-    # Avoid redundant imports
-    redundant-data-import:
+    default:
+      level: error
+    # Rules read parameters from YAML that conftest loads as data.config.*, which
+    # Regal cannot see.
+    unresolved-reference:
+      level: ignore
+  idiomatic:
+    default:
       level: warning
-    import-shadows-import:
+    # Every file must use the Rego v1 syntax.
+    use-rego-v1:
       level: error
-  bugs:
-    # Catch common mistakes
-    constant-condition:
-      level: error
-    duplicated-body:
-      level: error
-    inconsistent-args:
-      level: error
-    rule-shadows-builtin:
-      level: error
-    unused-output-variable:
+    # Conftest evaluates the `main` package, so policies cannot mirror their directory.
+    directory-package-mismatch:
+      level: ignore
+  style:
+    default:
       level: warning
-  performance:
-    with-outside-test-context:
-      level: warning
+    prefer-snake-case:
+      level: error
+    # Deliberate 4-space indentation across the repo.
+    opa-fmt:
+      level: ignore
+    line-length:
+      level: ignore
   testing:
-    todo-test:
+    default:
       level: warning
+    # Tests live in package main so they can evaluate the policies unqualified.
+    test-outside-test-package:
+      level: ignore
+  performance:
+    default:
+      level: warning
+  custom:
+    default:
+      level: warning
+    # Policies are entrypoints for conftest, not OPA bundles.
+    no-defined-entrypoint:
+      level: ignore

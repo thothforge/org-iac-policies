@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: open-policy-agent/setup-regal@v2
+      - uses: open-policy-agent/setup-regal@v1
         with:
           version: latest
 

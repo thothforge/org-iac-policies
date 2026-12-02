@@ -17,14 +17,14 @@ allowed_regions := default_allowed_regions if {
 # Every AWS provider block counts, including aliased ones. conftest emits a list
 # when a provider is declared more than once and an object for a single block.
 aws_provider_blocks contains block if {
-    providers := object.get(input, ["provider", "aws"], [])
-    is_array(providers)
-    some block in providers
+    aws_blocks := object.get(input, ["provider", "aws"], [])
+    is_array(aws_blocks)
+    some block in aws_blocks
 }
 
-aws_provider_blocks contains providers if {
-    providers := object.get(input, ["provider", "aws"], [])
-    is_object(providers)
+aws_provider_blocks contains aws_blocks if {
+    aws_blocks := object.get(input, ["provider", "aws"], [])
+    is_object(aws_blocks)
 }
 
 # A region is checkable only when it is a literal. "${var.region}" is left to
