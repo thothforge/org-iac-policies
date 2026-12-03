@@ -1,0 +1,7 @@
+# Kubernetes policy parameters. conftest loads these as data.config.kubernetes.*
+kubernetes:
+  # Capabilities a container may add. Everything else must stay dropped (K8S-006).
+  allowed_added_capabilities:
+    - NET_BIND_SERVICE
+  # Warn when an image is pinned by tag but not by digest (K8S-009).
+  warn_missing_digest: false

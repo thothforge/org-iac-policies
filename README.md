@@ -18,10 +18,16 @@ org-iac-policies/
 │   │   ├── naming.rego
 │   │   ├── tagging.rego
 │   │   └── regions.rego
-│   └── cloudformation/                 # CloudFormation/SAM/CDK input
-│       ├── naming.rego
-│       ├── tagging.rego
-│       └── regions.rego
+│   ├── cloudformation/                 # CloudFormation/SAM/CDK input
+│   │   ├── naming.rego
+│   │   ├── tagging.rego
+│   │   └── regions.rego
+│   └── kubernetes/                     # Kubernetes manifests, rendered Helm and Kustomize
+│       ├── workload_security.rego      # K8S-001..008, 010, 011, 014
+│       ├── images.rego                 # K8S-009
+│       ├── rbac.rego                   # K8S-012, K8S-013
+│       ├── config.yaml                 # parameters (data.config.kubernetes.*)
+│       └── kyverno/                    # the same rules as Kyverno ValidatingPolicy (CEL)
 ├── compliance/
 │   ├── features/                       # Terraform-compliance BDD scenarios
 │   │   ├── encryption.feature
@@ -123,6 +129,17 @@ opa test $(git ls-files '*.rego')
 CI runs both on every change (`.github/workflows/opa-test.yml`). New rules need a test
 that fails without the rule.
 
+Kubernetes policies are tested twice:
+
+```bash
+# Rego unit tests (included above) and the same rules on real conftest input
+conftest test tests/fixtures/kubernetes/plain-good -p shared/policy/kubernetes   # no findings
+conftest test tests/fixtures/kubernetes/plain-bad  -p shared/policy/kubernetes   # fails
+
+# Kyverno policies: needs the kyverno CLI 1.20+
+python3 tests/kyverno/run.py
+```
+
 ## Known limits
 
 - HCL policies read Terraform source. A `jsonencode(...)` policy is scanned as text for
@@ -131,6 +148,12 @@ that fails without the rule.
   for authoritative results.
 - These policies do not apply to `tfplan.json`. A scan pointed at plan JSON matches
   none of the `input.resource` rules.
+
+## Kubernetes
+
+Run with `thothctl scan iac -t opa -t kyverno`. ThothCTL loads only `shared/policy/kubernetes/`, never its parent, so the HCL and CloudFormation rules cannot fire on Kubernetes input. Rules `K8S-001` to `K8S-014` are listed in the [ThothCTL docs](https://thothctl.readthedocs.io/en/latest/framework/policy_as_code/#kubernetes-policies). Rules marked as warnings (K8S-010, 011, 014) do not fail a scan.
+
+Kyverno 1.20 removed legacy `kyverno.io/v1` `ClusterPolicy`, so the Kyverno files use `policies.kyverno.io/v1` `ValidatingPolicy`. In those files `severity: low` marks a warning, because the Kyverno CLI reports its `Warn` action as `fail`.
 
 ## Policy Catalog
 

@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "**/*.rego"
+      - "**/*.yaml"
       - "tests/**"
       - ".github/workflows/opa-test.yml"
   pull_request:
     paths:
       - "**/*.rego"
+      - "**/*.yaml"
       - "tests/**"
       - ".github/workflows/opa-test.yml"
 
@@ -34,3 +36,34 @@ jobs:
 
       - name: Unit tests
         run: opa test --verbose $(git ls-files '*.rego')
+
+  kubernetes-policies:
+    name: Kubernetes policies against fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pinned downloads, verified by SHA-256.
+      - name: Install conftest and the Kyverno CLI
+        run: |
+          set -euo pipefail
+          curl -fsSL -o conftest.tgz https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz
+          echo "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985  conftest.tgz" | sha256sum -c -
+          curl -fsSL -o kyverno.tgz https://github.com/kyverno/kyverno/releases/download/v1.20.0/kyverno-cli_v1.20.0_linux_x86_64.tar.gz
+          echo "06b8f3ca7b5626473be8fb4d343ad54ab84e317142766f72420e7d44b80942e2  kyverno.tgz" | sha256sum -c -
+          mkdir -p "$HOME/bin"
+          tar -xzf conftest.tgz -C "$HOME/bin" conftest
+          tar -xzf kyverno.tgz -C "$HOME/bin" kyverno
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      # The hardened fixture has no findings. The bad fixture trips the rules.
+      - name: Rego policies on real conftest input
+        run: |
+          conftest test tests/fixtures/kubernetes/plain-good -p shared/policy/kubernetes
+          if conftest test tests/fixtures/kubernetes/plain-bad -p shared/policy/kubernetes; then
+            echo "plain-bad should fail"; exit 1
+          fi
+
+      - name: Kyverno policies
+        run: python3 tests/kyverno/run.py
+
